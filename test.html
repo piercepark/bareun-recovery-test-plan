@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>회복 vs 운동 비율 테스트</title>
+<meta property="og:title" content="회복 vs 운동 — 지금 내 몸엔 무엇이 더 필요할까?">
+<meta property="og:description" content="10가지 질문으로 내 몸에 필요한 에너지 비율을 분석해드립니다.">
+<meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+KR:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #FAF7F2;
+  --surface: #ffffff;
+  --text: #2A2A2A;
+  --text-sub: #6B6B6B;
+  --text-muted: #A0A0A0;
+  --border: #E8E2D8;
+  --recovery: #5B8C8A;
+  --exercise: #E07856;
+  --warning-bg: #FFF4D6;
+  --warning-text: #7A5A00;
+  --kakao: #FEE500;
+  --kakao-text: #191919;
+  --accent: #2A2A2A;
+  --error: #c0392b;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+
+.app {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 24px 20px 60px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.step { display: none; flex: 1; flex-direction: column; }
+.step.active { display: flex; }
+
+/* ============ 공통 컴포넌트 ============ */
+.eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.h1 {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  margin: 0 0 12px;
+}
+.h2 {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+  margin: 0 0 12px;
+}
+.body {
+  font-size: 16px;
+  color: var(--text-sub);
+  line-height: 1.7;
+  margin: 0 0 24px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.btn:hover { opacity: 0.92; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-kakao { background: var(--kakao); color: var(--kakao-text); }
+.btn-secondary {
+  background: transparent;
+  color: var(--text-sub);
+  border: 1px solid var(--border);
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* ============ Step 0: 인트로 ============ */
+.intro {
+  text-align: center;
+  padding: 40px 0 32px;
+}
+.intro-eyebrow {
+  display: inline-block;
+  margin-bottom: 16px;
+}
+.intro-title {
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.025em;
+  margin: 0 0 16px;
+}
+.intro-sub {
+  font-size: 16px;
+  color: var(--text-sub);
+  line-height: 1.7;
+  margin: 0 0 36px;
+}
+.intro-meta {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin: 0 0 40px;
+  font-size: 13px;
+  color: var(--text-muted);
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.04em;
+}
+.intro-meta strong {
+  display: block;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.01em;
+  margin-bottom: 4px;
+  font-family: 'Noto Sans KR', sans-serif;
+}
+.intro-illustration {
+  width: 100%;
+  max-width: 280px;
+  margin: 0 auto 40px;
+  display: flex;
+  height: 64px;
+  border-radius: 14px;
+  overflow: hidden;
+  align-items: stretch;
+}
+.intro-illustration .left { flex: 1; background: var(--recovery); }
+.intro-illustration .right { flex: 1; background: var(--exercise); }
+
+.kakao-link {
+  display: block;
+  text-align: center;
+  margin-top: 20px;
+  font-size: 13px;
+  color: var(--text-muted);
+  text-decoration: none;
+  border-bottom: 1px dashed var(--border);
+  padding-bottom: 2px;
+}
+
+/* ============ Step Question: 질문 ============ */
+.q-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 8px 0 20px;
+}
+.q-back {
+  background: none;
+  border: none;
+  font-size: 14px;
+  color: var(--text-sub);
+  cursor: pointer;
+  padding: 8px 0;
+  font-family: inherit;
+}
+.q-back:disabled { color: var(--text-muted); opacity: 0.4; cursor: not-allowed; }
+.q-counter {
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+.progress {
+  width: 100%;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 36px;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  width: 0%;
+  transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: 2px;
+}
+.q-text {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.42;
+  letter-spacing: -0.02em;
+  margin: 0 0 36px;
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+}
+.q-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.q-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 60px;
+  padding: 0 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+.q-option:hover {
+  background: #fbf9f4;
+  border-color: var(--text-muted);
+}
+.q-option:active { transform: scale(0.99); }
+.q-option.selected {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.q-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  background: var(--bg);
+  color: var(--text-muted);
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+}
+.q-option.selected .q-key { background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.8); }
+
+/* ============ Step Contact: 정보 입력 ============ */
+.contact-eyebrow { margin-bottom: 12px; }
+.contact-title {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  margin: 0 0 12px;
+}
+.contact-sub {
+  color: var(--text-sub);
+  line-height: 1.65;
+  margin: 0 0 32px;
+}
+.form-field { margin-bottom: 20px; }
+.form-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 8px;
+  letter-spacing: -0.005em;
+}
+.form-input {
+  width: 100%;
+  height: 54px;
+  padding: 0 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 16px;
+  color: var(--text);
+  transition: border-color 0.15s;
+}
+.form-input:focus {
+  outline: none;
+  border-color: var(--text);
+}
+.form-error {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--error);
+  min-height: 14px;
+}
+.checkbox-field {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 0;
+  cursor: pointer;
+}
+.checkbox-field input {
+  margin-top: 3px;
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+.checkbox-field span {
+  font-size: 14px;
+  color: var(--text-sub);
+  line-height: 1.5;
+}
+.checkbox-field span strong { color: var(--text); font-weight: 600; }
+.terms-toggle {
+  display: block;
+  background: none;
+  border: none;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-decoration: underline;
+  padding: 4px 0;
+  margin-left: 28px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.terms-box {
+  display: none;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin: 8px 0 0 28px;
+  font-size: 12px;
+  color: var(--text-sub);
+  line-height: 1.65;
+  max-height: 180px;
+  overflow-y: auto;
+}
+.terms-box.open { display: block; }
+.contact-submit { margin-top: 32px; }
+
+/* ============ Step Loading: 로딩 ============ */
+.loading {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  flex: 1;
+}
+.loading-bar {
+  width: 200px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--border);
+  overflow: hidden;
+  margin: 0 auto 24px;
+  position: relative;
+}
+.loading-bar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -40%;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--recovery), var(--exercise));
+  border-radius: 4px;
+  animation: slide 1.4s infinite ease-in-out;
+}
+@keyframes slide {
+  0% { left: -40%; }
+  100% { left: 100%; }
+}
+.loading-text {
+  font-size: 15px;
+  color: var(--text-sub);
+}
+
+/* ============ Step Result: 결과 ============ */
+.result-eyebrow {
+  text-align: center;
+  display: block;
+  margin: 8px 0 8px;
+}
+.result-title {
+  font-size: 14px;
+  color: var(--text-sub);
+  text-align: center;
+  margin: 0 0 22px;
+}
+.gauge-wrap { margin-bottom: 26px; }
+.gauge-labels {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.recovery-label { color: var(--recovery); }
+.exercise-label { color: var(--exercise); }
+.gauge-labels strong {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  display: inline-block;
+}
+.recovery-label strong { margin-right: 4px; }
+.exercise-label strong { margin-left: 4px; }
+.gauge-bar {
+  display: flex;
+  height: 52px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.gauge-fill-recovery {
+  background: var(--recovery);
+  transition: flex 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.gauge-fill-exercise {
+  background: var(--exercise);
+  transition: flex 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.warning {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  padding: 13px 15px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  margin: 0 0 22px;
+  font-weight: 500;
+}
+.result-headline {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.32;
+  letter-spacing: -0.02em;
+  margin: 6px 0 14px;
+}
+.result-sub {
+  font-size: 15.5px;
+  line-height: 1.72;
+  color: var(--text-sub);
+  margin: 0 0 26px;
+  letter-spacing: -0.005em;
+}
+.solution-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 18px 14px;
+  margin: 0 0 24px;
+}
+.solution-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 0 0 12px;
+}
+.solution-list { list-style: none; margin: 0; padding: 0; }
+.solution-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.solution-item:not(:last-child) {
+  border-bottom: 1px dashed var(--border);
+}
+.solution-rank {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--text);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+  font-family: 'DM Mono', monospace;
+}
+.solution-text { flex: 1; color: var(--text); }
+.solution-text strong { font-weight: 700; display: block; margin-bottom: 2px; }
+.solution-text small {
+  display: block;
+  color: var(--text-sub);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.disclaimer {
+  margin: 16px 0 22px;
+  font-size: 12px;
+  color: var(--text-sub);
+  line-height: 1.6;
+  text-align: center;
+}
+.share-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.share-row .btn-secondary { flex: 1; }
+.restart {
+  display: block;
+  background: none;
+  border: none;
+  font-size: 13px;
+  color: var(--text-muted);
+  text-decoration: underline;
+  padding: 8px 0;
+  margin: 8px auto 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+/* ============ Footer ============ */
+.demo-banner {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: rgba(42, 42, 42, 0.92);
+  color: #fff;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  padding: 8px 16px;
+  text-align: center;
+  letter-spacing: 0.04em;
+  z-index: 100;
+}
+.demo-banner span { opacity: 0.6; margin-right: 8px; }
+.demo-banner a { color: #fff; text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============ Step 0: 인트로 ============ -->
+  <section class="step active" data-step="intro">
+    <div class="intro">
+      <span class="eyebrow intro-eyebrow">RECOVERY VS EXERCISE</span>
+      <h1 class="intro-title">지금 내 몸엔,<br>회복이 더 필요할까?<br>운동이 더 필요할까?</h1>
+      <p class="intro-sub">10가지 질문으로 회원님께 지금 가장 필요한<br>에너지 비율을 분석해 드립니다.</p>
+      <div class="intro-illustration">
+        <div class="left"></div>
+        <div class="right"></div>
+      </div>
+      <div class="intro-meta">
+        <div><strong>10</strong>문항</div>
+        <div><strong>2분</strong>소요</div>
+      </div>
+      <button class="btn" onclick="startTest()">테스트 시작하기</button>
+    </div>
+  </section>
+
+
+  <!-- ============ Step Question ============ -->
+  <section class="step" data-step="question">
+    <div class="q-header">
+      <button class="q-back" id="qBack" onclick="prevQuestion()">← 이전</button>
+      <span class="q-counter" id="qCounter">1 / 10</span>
+    </div>
+    <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+    <h2 class="q-text" id="qText">질문 텍스트</h2>
+    <div class="q-options">
+      <button class="q-option" data-score="0" onclick="answer(0)">
+        전혀 아니다
+        <span class="q-key">1</span>
+      </button>
+      <button class="q-option" data-score="1" onclick="answer(1)">
+        가끔 그렇다
+        <span class="q-key">2</span>
+      </button>
+      <button class="q-option" data-score="2" onclick="answer(2)">
+        자주 그렇다
+        <span class="q-key">3</span>
+      </button>
+    </div>
+  </section>
+
+
+  <!-- ============ Step Contact ============ -->
+  <section class="step" data-step="contact">
+    <div class="q-header">
+      <button class="q-back" onclick="goToQuestion(9)">← 이전</button>
+      <span class="q-counter">결과 직전</span>
+    </div>
+    <span class="eyebrow contact-eyebrow">ONE LAST STEP</span>
+    <h2 class="contact-title">결과 확인을 위한 정보 입력</h2>
+    <p class="contact-sub">분석 결과와 함께 회원님께 꼭 맞는 프로그램 안내를 도와드립니다.</p>
+
+    <form id="contactForm" onsubmit="submitContact(event)">
+      <div class="form-field">
+        <label class="form-label" for="nameInput">이름</label>
+        <input type="text" id="nameInput" class="form-input" placeholder="홍길동" required maxlength="20" autocomplete="name">
+        <div class="form-error" id="nameError"></div>
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="phoneInput">연락처</label>
+        <input type="tel" id="phoneInput" class="form-input" placeholder="010-1234-5678" required maxlength="13" inputmode="numeric" autocomplete="tel">
+        <div class="form-error" id="phoneError"></div>
+      </div>
+      <label class="checkbox-field">
+        <input type="checkbox" id="privacyCheck" required>
+        <span><strong>(필수)</strong> 개인정보 수집·이용 동의</span>
+      </label>
+      <button type="button" class="terms-toggle" onclick="toggleTerms()">전체 약관 보기</button>
+      <div class="terms-box" id="termsBox">
+        <strong style="color: var(--text);">개인정보 수집·이용 안내</strong><br><br>
+        · 수집 항목: 이름, 연락처<br>
+        · 이용 목적: 테스트 결과 안내 및 1:1 상담<br>
+        · 보유 기간: 상담 종료 후 1년 (관련 법령에 따름)<br>
+        · 동의 거부 권리: 동의를 거부할 권리가 있으며, 거부 시 결과 확인이 제한됩니다.<br>
+        · 위 정보는 별도 동의 없이 제3자 제공 또는 마케팅에 활용되지 않습니다.
+      </div>
+      <label class="checkbox-field">
+        <input type="checkbox" id="marketingCheck">
+        <span>(선택) 프로그램 안내·이벤트 등 마케팅 정보 수신 동의</span>
+      </label>
+      <button type="submit" class="btn contact-submit">결과 확인하기</button>
+    </form>
+  </section>
+
+
+  <!-- ============ Step Loading ============ -->
+  <section class="step loading" data-step="loading">
+    <div class="loading-bar"></div>
+    <p class="loading-text">회원님의 답변을 분석하고 있습니다…</p>
+  </section>
+
+
+  <!-- ============ Step Result ============ -->
+  <section class="step" data-step="result">
+    <span class="eyebrow result-eyebrow">YOUR ENERGY BALANCE</span>
+    <p class="result-title">지금 회원님께 필요한 에너지 비율</p>
+
+    <div class="gauge-wrap">
+      <div class="gauge-labels">
+        <span class="recovery-label"><strong id="recoveryPct">50%</strong>패시브 스트레칭</span>
+        <span class="exercise-label">필라테스<strong id="exercisePct">50%</strong></span>
+      </div>
+      <div class="gauge-bar">
+        <div class="gauge-fill-recovery" id="recoveryFill" style="flex: 50;"></div>
+        <div class="gauge-fill-exercise" id="exerciseFill" style="flex: 50;"></div>
+      </div>
+    </div>
+
+    <div class="warning" id="warningBanner" style="display: none;"></div>
+
+    <h2 class="result-headline" id="resultHeadline"></h2>
+    <p class="result-sub" id="resultSub"></p>
+
+    <div class="solution-box">
+      <p class="solution-label">RECOMMENDED PROGRAM</p>
+      <ul class="solution-list" id="solutionList"></ul>
+    </div>
+
+    <button class="btn btn-kakao" onclick="kakaoCTA()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.48 3 2 6.58 2 11c0 2.85 1.84 5.34 4.62 6.78L5.5 21l3.78-2.04c.87.15 1.78.24 2.72.24 5.52 0 10-3.58 10-8s-4.48-8-10-8z"/></svg>
+      카카오톡으로 1:1 상담받기
+    </button>
+
+    <p class="disclaimer">
+      본 테스트는 의료 진단이 아닌 운동 가이드용 설문입니다.<br>
+      통증이 1주 이상 지속되면 의료기관 진료 후 방문해 주세요.
+    </p>
+
+    <div class="share-row">
+      <button class="btn btn-secondary" onclick="shareKakao()">카카오톡 공유</button>
+      <button class="btn btn-secondary" onclick="copyLink()">링크 복사</button>
+    </div>
+
+    <button class="restart" onclick="restartTest()">테스트 다시 하기</button>
+  </section>
+
+</div>
+
+<div class="demo-banner">
+  <span>DEMO</span> 실제 운영 시 카카오톡 채널·노션 저장 연동 필요 · <a href="https://github.com/piercepark/bareun-recovery-test-plan" target="_blank">기획안 v2</a>
+</div>
+
+<script>
+// ============ 데이터 ============
+const QUESTIONS = [
+  // PART 1. 회복 (R) — Q1~Q5
+  '자고 일어나도 개운하지 않고, 만성적인 피로가 누적되어 있다',
+  '움직일 때 통증을 느끼거나 특정 동작이 조심스럽다 (허리·목·무릎 등)',
+  '유연성이 떨어져서 몸이 뻣뻣하게 굳거나 쥐가 잘 난다',
+  '가벼운 운동에도 다음 날 회복이 더디다',
+  '스트레스가 심하고 몸이 항상 긴장되어 있어 잠을 잘 이루지 못한다',
+  // PART 2. 활력 (E) — Q6~Q10
+  '최근 살이 부쩍 찌거나 체지방률이 늘어 체중 감량이 필요하다',
+  '조금만 걸어도 숨이 차고 근력(코어·하체 등)이 약해진 것을 느낀다',
+  '평소 앉아서 보내는 시간이 대부분이다',
+  '자세 교정(굽은 등·라운드 숄더 등)이나 라인 정리를 체계적으로 하고 싶다',
+  '무기력함을 극복하고 활력을 위해 땀 흘리는 움직임이 필요하다',
+];
+
+const COPY = {
+  A: {
+    headline: '지금은 채우기 전에,<br>비워낼 때입니다',
+    sub: '현재 회원님의 몸은 신경계 과부하·통증·만성 피로로 회복이 우선인 상태입니다. 이 상태에서 강한 근력 운동을 시작하면 부상 위험이 커지고 피로만 가중됩니다.',
+    solutions: [
+      { rank: '1', name: '패시브 스트레칭', desc: '1:1 도수형 케어 · 신경계 안정 + 근막 이완' },
+      { rank: '2', name: '그룹 필라테스', desc: '4주 후 단계적 시작 · 근력은 천천히' },
+    ],
+  },
+  B: {
+    headline: '굳은 곳은 풀고,<br>약한 곳은 채울 때',
+    sub: '피로감과 뻣뻣함이 있으면서도 근력 강화·자세 교정이 동시에 필요한 가장 일반적인 상태입니다. 풀기만 해서는 탄력이 떨어지고, 운동만 하기에는 가동 범위가 부족합니다.',
+    solutions: [
+      { rank: '+', name: '스트레칭 + 필라테스 콤보', desc: '주 2~3회 · 가동범위 확보 후 코어 강화 → 효과 배가' },
+    ],
+  },
+  C: {
+    headline: '이제 몸을 움직여야 할<br>시간입니다',
+    sub: '현재는 통증·극심한 피로보다 활동량 부족으로 인한 근력 저하·체중 증가·무기력함이 주된 원인입니다. 가만히 쉬는 것보다 움직여 에너지를 순환시켜야 피로가 풀립니다.',
+    solutions: [
+      { rank: '1', name: '그룹 필라테스', desc: '주 2~3회 · 코어 강화 + 자세 교정' },
+      { rank: '2', name: '패시브 스트레칭', desc: '운동 회복용 · 주 1회 권장' },
+    ],
+  },
+};
+
+// ============ 상태 ============
+const state = {
+  currentQ: 0,
+  answers: new Array(10).fill(null),
+  contact: { name: '', phone: '', marketing: false },
+  result: null,
+};
+
+// ============ 분석 알고리즘 (기획안 v2 §3 그대로) ============
+function classify(answers) {
+  const R = answers.slice(0, 5).reduce((a, b) => a + b, 0);
+  const E = answers.slice(5, 10).reduce((a, b) => a + b, 0);
+  const T = R + E;
+
+  if (T === 0) {
+    return {
+      caseId: 'B',
+      R_total: 0, E_total: 0,
+      R_display: 50, E_display: 50,
+      warning: '응답 점수가 모두 0입니다. 정확한 진단을 위해 전문가 상담을 권장합니다.',
+    };
+  }
+
+  const R_raw = (R / T) * 100;
+  const R_display = Math.max(10, Math.min(90, Math.round(R_raw)));
+  const E_display = 100 - R_display;
+
+  let caseId;
+  if (R_raw >= 67) caseId = 'A';
+  else if (R_raw <= 33) caseId = 'C';
+  else caseId = 'B';
+
+  const warning = (T >= 14)
+    ? '⚠ 회복·활력 두 영역 모두 점수가 높게 나왔습니다. 운동 시작 전 전문가 상담을 권장합니다.'
+    : null;
+
+  return { caseId, R_total: R, E_total: E, R_display, E_display, warning };
+}
+
+// ============ 트래킹 (데모: console만) ============
+function track(event, payload = {}) {
+  console.log(`[track] ${event}`, payload);
+}
+
+// ============ 화면 전환 ============
+function showStep(name) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  const el = document.querySelector(`.step[data-step="${name}"]`);
+  if (el) el.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function startTest() {
+  track('start_test');
+  state.currentQ = 0;
+  state.answers = new Array(10).fill(null);
+  renderQuestion();
+  showStep('question');
+}
+
+function renderQuestion() {
+  const idx = state.currentQ;
+  document.getElementById('qText').textContent = QUESTIONS[idx];
+  document.getElementById('qCounter').textContent = `${idx + 1} / 10`;
+  document.getElementById('progressFill').style.width = `${((idx + 1) / 10) * 100}%`;
+  document.getElementById('qBack').disabled = (idx === 0);
+
+  document.querySelectorAll('.q-option').forEach(btn => {
+    const score = parseInt(btn.dataset.score, 10);
+    if (state.answers[idx] === score) btn.classList.add('selected');
+    else btn.classList.remove('selected');
+  });
+}
+
+function answer(score) {
+  const idx = state.currentQ;
+  state.answers[idx] = score;
+  track('question_answered', { question_no: idx + 1, score });
+
+  document.querySelectorAll('.q-option').forEach(btn => {
+    btn.classList.remove('selected');
+    if (parseInt(btn.dataset.score, 10) === score) btn.classList.add('selected');
+  });
+
+  setTimeout(() => {
+    if (idx === 9) showStep('contact');
+    else { state.currentQ += 1; renderQuestion(); }
+  }, 180);
+}
+
+function prevQuestion() {
+  if (state.currentQ === 0) return;
+  state.currentQ -= 1;
+  renderQuestion();
+}
+
+function goToQuestion(idx) {
+  state.currentQ = idx;
+  renderQuestion();
+  showStep('question');
+}
+
+// ============ 정보 입력 ============
+function toggleTerms() {
+  document.getElementById('termsBox').classList.toggle('open');
+}
+
+function formatPhone(raw) {
+  const digits = raw.replace(/\D/g, '').slice(0, 11);
+  if (digits.length < 4) return digits;
+  if (digits.length < 8) return `${digits.slice(0, 3)}-${digits.slice(3)}`;
+  return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const phoneInput = document.getElementById('phoneInput');
+  phoneInput.addEventListener('input', (e) => {
+    e.target.value = formatPhone(e.target.value);
+  });
+});
+
+function submitContact(e) {
+  e.preventDefault();
+  const name = document.getElementById('nameInput').value.trim();
+  const phone = document.getElementById('phoneInput').value.trim();
+  const privacy = document.getElementById('privacyCheck').checked;
+  const marketing = document.getElementById('marketingCheck').checked;
+
+  document.getElementById('nameError').textContent = '';
+  document.getElementById('phoneError').textContent = '';
+
+  if (name.length < 1) {
+    document.getElementById('nameError').textContent = '이름을 입력해 주세요.';
+    return false;
+  }
+  if (!/^010-\d{4}-\d{4}$/.test(phone)) {
+    document.getElementById('phoneError').textContent = '010-XXXX-XXXX 형식으로 입력해 주세요.';
+    return false;
+  }
+  if (!privacy) {
+    alert('개인정보 수집·이용 동의가 필요합니다.');
+    return false;
+  }
+
+  state.contact = { name, phone, marketing };
+  track('contact_submitted', { marketing_opt_in: marketing });
+
+  showStep('loading');
+  setTimeout(showResult, 2200);
+  return false;
+}
+
+// ============ 결과 표시 ============
+function showResult() {
+  const result = classify(state.answers);
+  state.result = result;
+
+  document.getElementById('recoveryPct').textContent = `${result.R_display}%`;
+  document.getElementById('exercisePct').textContent = `${result.E_display}%`;
+  document.getElementById('recoveryFill').style.flex = result.R_display;
+  document.getElementById('exerciseFill').style.flex = result.E_display;
+
+  const warningEl = document.getElementById('warningBanner');
+  if (result.warning) {
+    warningEl.textContent = result.warning;
+    warningEl.style.display = 'block';
+  } else {
+    warningEl.style.display = 'none';
+  }
+
+  const copy = COPY[result.caseId];
+  document.getElementById('resultHeadline').innerHTML = copy.headline;
+  document.getElementById('resultSub').textContent = copy.sub;
+
+  const solList = document.getElementById('solutionList');
+  solList.innerHTML = copy.solutions.map(s => `
+    <li class="solution-item">
+      <span class="solution-rank">${s.rank}</span>
+      <span class="solution-text">
+        <strong>${s.name}</strong>
+        <small>${s.desc}</small>
+      </span>
+    </li>
+  `).join('');
+
+  // 데모용 로컬 저장 (실제는 노션 DB로 POST)
+  const submission = {
+    timestamp: new Date().toISOString(),
+    ...state.contact,
+    answers: state.answers,
+    R_total: result.R_total,
+    E_total: result.E_total,
+    R_display: result.R_display,
+    case: result.caseId,
+    warning: !!result.warning,
+  };
+  try {
+    const log = JSON.parse(localStorage.getItem('recovery_test_submissions') || '[]');
+    log.push(submission);
+    localStorage.setItem('recovery_test_submissions', JSON.stringify(log));
+  } catch (e) {}
+
+  track('result_shown', {
+    case: result.caseId,
+    R_display: result.R_display,
+    E_display: result.E_display,
+    warning: !!result.warning,
+  });
+
+  showStep('result');
+}
+
+function kakaoCTA() {
+  track('kakao_cta_clicked', { case: state.result?.caseId });
+  alert('[DEMO]\n실제 운영 시 운영자의 카카오톡 채널로 연결됩니다.\n\n현재 입력하신 정보:\n· 이름: ' + state.contact.name + '\n· 연락처: ' + state.contact.phone);
+}
+
+function shareKakao() {
+  track('result_shared', { channel: 'kakao' });
+  alert('[DEMO]\n실제 운영 시 Kakao SDK로 결과를 공유합니다.');
+}
+
+function copyLink() {
+  track('result_shared', { channel: 'url' });
+  const url = window.location.href.split('?')[0].split('#')[0];
+  navigator.clipboard?.writeText(url).then(() => {
+    alert('링크가 복사되었습니다.\n' + url);
+  }).catch(() => {
+    alert('링크: ' + url);
+  });
+}
+
+function restartTest() {
+  state.currentQ = 0;
+  state.answers = new Array(10).fill(null);
+  document.getElementById('contactForm').reset();
+  showStep('intro');
+}
+
+// ============ 키보드 단축키 ============
+document.addEventListener('keydown', (e) => {
+  const activeStep = document.querySelector('.step.active')?.dataset.step;
+  if (activeStep !== 'question') return;
+  if (e.key === '1') answer(0);
+  else if (e.key === '2') answer(1);
+  else if (e.key === '3') answer(2);
+  else if (e.key === 'ArrowLeft') prevQuestion();
+});
+</script>
+</body>
+</html>

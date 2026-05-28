@@ -8,13 +8,21 @@
 | 파일 | 용도 |
 |---|---|
 | [기획안_v2.md](./기획안_v2.md) | 개발자 복사용 최종 기획안 (질문·알고리즘·UI·트래킹 전체 명세) |
-| [result-page-mockup.html](./result-page-mockup.html) | 3개 케이스 결과 페이지 디자인 시안 (브라우저에서 열어서 확인) |
+| [test.html](./test.html) | **동작하는 테스트 데모** — 인트로→질문 10→정보입력→결과 전체 흐름 |
+| [result-page-mockup.html](./result-page-mockup.html) | 3개 케이스 결과 페이지 비교 시안 (디자인 검수용) |
 
-## 시안 미리보기 방법
+## 라이브 미리보기 (GitHub Pages)
 
-```bash
-open result-page-mockup.html
-```
+- 동작 데모: https://piercepark.github.io/bareun-recovery-test-plan/test.html
+- 결과 시안 (3 케이스 비교): https://piercepark.github.io/bareun-recovery-test-plan/result-page-mockup.html
+
+## 데모와 운영의 차이
+
+`test.html`은 프론트엔드만 구현된 데모입니다. 실제 운영 시 추가 필요:
+- 카카오톡 채널 URL 연결 (현재는 alert)
+- 노션 DB 저장 (현재는 localStorage)
+- GA4 트래킹 (현재는 console.log)
+- 카카오 공유 SDK (현재는 alert)
 
 ## 개발 시작 전 운영자에게 확인 필요
 
